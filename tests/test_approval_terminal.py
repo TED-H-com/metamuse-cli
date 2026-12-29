@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from metamuse import cli, safety
+from metamuse import app, cli, safety
 from metamuse import models as m
 
 
@@ -24,8 +24,8 @@ def approval(monkeypatch, tmp_path):
         clock=lambda: "2030-01-01T00:00:00+00:00",
         store=SimpleNamespace(open_warnings=[]),
     )
-    monkeypatch.setattr(cli.app.AppContext, "open", lambda *a, **kw: context)
-    monkeypatch.setattr(cli.app, "register_builtin_operations", lambda: None)
+    monkeypatch.setattr(app.AppContext, "open", lambda *a, **kw: context)
+    monkeypatch.setattr(app, "register_builtin_operations", lambda: None)
     monkeypatch.setattr(safety, "approval_expiry", lambda *a: "2030-01-02T00:00:00+00:00")
     approved = []
 

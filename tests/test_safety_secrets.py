@@ -7,7 +7,7 @@ import traceback
 
 import pytest
 
-from metamuse import cli, safety
+from metamuse import app, cli, safety
 from metamuse import models as m
 
 FAKE = b"FAKE_SYNTHETIC_SECRET_DO_NOT_USE\x00\xff"
@@ -173,7 +173,7 @@ def test_reference_account_isolation_and_tamper(ctx, tmp_path):
 
 
 def test_human_cli_import_and_rejection(ctx, tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr(cli.app.AppContext, "open", lambda *a, **kw: ctx)
+    monkeypatch.setattr(app.AppContext, "open", lambda *a, **kw: ctx)
     path = secret_file(tmp_path)
     assert (
         cli.main(
@@ -297,7 +297,7 @@ def test_corrupt_secret_has_no_reachable_exception_chain(ctx, tmp_path, corrupti
 
 
 def test_human_cli_import_twice_list_revoke_and_binding(ctx, tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr(cli.app.AppContext, "open", lambda *a, **kw: ctx)
+    monkeypatch.setattr(app.AppContext, "open", lambda *a, **kw: ctx)
     monkeypatch.setattr(safety, "auth_context", lambda *a: ctx)
     prefix = "lifecycle"
     marker = f"{prefix}_MARKER_SYNTHETIC_ONLY"
@@ -397,7 +397,7 @@ def test_list_fixed_error_and_revoke_of_corrupt_record(ctx, tmp_path):
 @pytest.mark.parametrize("action", ["list", "revoke"])
 def test_auth_lifecycle_is_human_only_before_filesystem(ctx, monkeypatch, action, capsys):
     ctx.non_interactive = True
-    monkeypatch.setattr(cli.app.AppContext, "open", lambda *a, **kw: ctx)
+    monkeypatch.setattr(app.AppContext, "open", lambda *a, **kw: ctx)
     monkeypatch.setattr(
         safety.SecretStore,
         "_directory",

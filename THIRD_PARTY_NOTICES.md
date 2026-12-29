@@ -92,7 +92,7 @@ SOFTWARE.
 | cryptography | 50.0.2 | Apache-2.0 OR BSD-3-Clause. Wheel `LICENSE` offers either `LICENSE.APACHE` or `LICENSE.BSD`. | Runtime transitive of `noiseprotocol` and `curl_cffi`. The installed wheel reports `OpenSSL 4.0.3 29 Sep 2026` (OpenSSL 3+ is Apache-2.0). Not vendored. |
 | cffi | 2.1.1 | MIT-0 (MIT No Attribution). Wheel `LICENSE`. | Runtime transitive of `cryptography` and `curl_cffi`. |
 | pycparser | 3.11 | BSD-3-Clause. `Copyright (c) 2008-2027, Eli Bendersky`. Wheel `LICENSE`. | Runtime transitive of `cffi`. |
-| certifi | 2026.7.22 | MPL-2.0. Wheel `LICENSE` (Mozilla CA bundle). | Runtime transitive of `curl_cffi`. |
+| certifi | 2026.10.19 | MPL-2.0. Wheel `LICENSE` (Mozilla CA bundle). | Runtime transitive of `curl_cffi`. |
 | protobuf | 7.36.2 | BSD-3-Clause | Not adopted. Used on 2026-10-13 to read upstream descriptors. B09 kept the hand-written codec and does not depend on this package. |
 | curl_cffi | 0.16.3 | MIT. `Copyright (c) 2018 multippt`. `Copyright (c) 2022 curl_cffi developers`. Wheel `LICENSE`. Home: https://github.com/lexiforest/curl_cffi | Adopted. Imported lazily by `src/metamuse/_muse_http.py`. Not vendored. |
 | libcurl | 8.21.0-IMPERSONATE | curl license (MIT-style). `Curl().version()` prints `libcurl/8.21.0-IMPERSONATE`. | Statically linked in `curl_cffi/_wrapper.abi3.so`. Not a separate Python package. |
@@ -130,7 +130,7 @@ Runtime dependencies:
 | typing_extensions | 4.16.0 | PSF-2.0 | Pydantic typing compatibility. |
 | anyio | 4.15.1 | MIT | Structured async concurrency and stream wrappers (`mcp` dependency). |
 | attrs | 26.1.0 | MIT | Class and attribute helpers (`jsonschema` dependency). |
-| certifi | 2026.7.22 | MPL-2.0 | CA bundle used by curl_cffi. |
+| certifi | 2026.10.19 | MPL-2.0 | CA bundle used by curl_cffi. |
 | cffi | 2.1.1 | MIT-0 | C foreign function interface (`cryptography` and `curl_cffi` dependency). |
 | click | 8.5.0 | BSD-3-Clause | Command-line interface toolkit (`uvicorn` dependency). |
 | cryptography | 50.0.2 | Apache-2.0 OR BSD-3-Clause | Cryptographic primitives (`pyjwt[crypto]` dependency required by `mcp`; also the cryptographic backend of noiseprotocol). OpenSSL 4.0.3 inside the wheel. |
@@ -144,7 +144,7 @@ Runtime dependencies:
 | mcp | 2.3.0 | MIT | Official MCP Python SDK for stdio transport and JSON-RPC wire framing; avoid hand-rolled protocol machinery. |
 | mcp-types | 2.3.0 | MIT | MCP protocol type models and version constants (`mcp` dependency). |
 | noiseprotocol | 0.3.1 | MIT | Noise_XX_25519_AESGCM_SHA256. Imported only when a gateway handshake starts. |
-| opentelemetry-api | 1.45.1 | Apache-2.0 | Telemetry tracing API (`mcp` dependency; no exporter enabled). |
+| opentelemetry-api | 1.45.2 | Apache-2.0 | Telemetry tracing API (`mcp` dependency; no exporter enabled). |
 | pycparser | 3.11 | BSD-3-Clause | C parser in Python (`cffi` dependency). |
 | pyjwt | 2.15.1 | MIT | JSON Web Token implementation (`PyJWT`; `mcp` dependency). |
 | python-multipart | 0.0.32 | Apache-2.0 | Streaming multipart parser (`mcp` dependency). |

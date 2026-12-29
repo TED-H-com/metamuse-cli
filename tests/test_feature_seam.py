@@ -387,7 +387,7 @@ def test_add_without_run_registers_but_does_not_execute(ctx, project, monkeypatc
 def test_unsupported_add_run_does_not_start_executor(ctx, monkeypatch, capsys):
     _bind_context(ctx, monkeypatch)
     monkeypatch.setattr(
-        cli, "Executor", lambda store: pytest.fail("Unsupported add started worker")
+        jobs, "Executor", lambda store: pytest.fail("Unsupported add started worker")
     )
     assert cli.main(_add_args(PROJECT)) == 2
     assert json.loads(capsys.readouterr().out)["error"]["code"] == "E_REFERENCE_INVALID"
@@ -533,7 +533,7 @@ def test_worker_registers_before_executor(ctx, monkeypatch):
         def unavailable_operations(self):
             return False
 
-    monkeypatch.setattr(cli, "Executor", Worker)
+    monkeypatch.setattr(jobs, "Executor", Worker)
     result = cli.dispatch(cli.parser().parse_args(["worker", "run", "--once"]))
     assert result.status == "ok" and seen == ["register", "run"]
 
