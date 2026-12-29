@@ -14,7 +14,7 @@ or LIVE acceptance.
 | #36 | `eeb65672b0e177adc19eb00883191f33384fba9b` | Block; test-specific permission bypass and unscoped test monkeypatch. |
 | #38 | `568d13994969a4c079eef172b63472d8bff767ad` | Integrate current API/capability documentation. |
 | #39 | `c6afb3ca02e8a317281e38b1fd70535cd325e9c0` | Integrate docstrings/descriptions with corrected transaction ownership wording. |
-| #40 | `45eabab5f5fcba43cecedb4cc7716ae1a4549a01` | Integrate certifi 2026.10.18; update both notice tables. |
+| #40 | `45eabab5f5fcba43cecedb4cc7716ae1a4549a01` | Integrate certifi update, then advance to advisory-recommended 2026.10.19; update both notice tables. |
 | #41 | `1d37cde7f4c4510d3e43bd4efed03efc05f20f6d` | Block; canonical JSON input regressions despite green historical CI. |
 
 Original commits are retained as merge parents. No source from #36 or #41 is
@@ -23,7 +23,7 @@ before merge; old PR checks are not substituted for this gate.
 
 ## Requirements and changes
 
-- B01/B17, FR-019/021, AT-035: existing certifi dependency update and license notice
+- B01/B17, FR-019/021, AT-035: existing certifi/OpenTelemetry dependency updates and license notice
   synchronization. No new dependency or vendored third-party source.
 - B02/B14, FR-001/002/018, AT-001/026: API documentation, CLI help/error handling,
   generated schema descriptions and installed CLI/MCP smoke coverage.
@@ -55,14 +55,14 @@ Python: uv-managed CPython 3.12.13. Temporary stores use disk-backed scratch
 
 | Exact command / check | Result | Evidence |
 | --- | --- | --- |
-| `uv sync --locked --python 3.12.13 --group dev --extra remote --extra facebook` | Success, certifi 2026.10.18 installed | dependency setup |
+| `uv sync --locked --python 3.12.13 --group dev --extra remote --extra facebook` | Success, certifi 2026.10.19 and opentelemetry-api 1.45.2 installed | dependency setup |
 | `uv run --locked ruff check .` | All checks passed | OFFLINE |
-| `uv run --locked ruff format --check .` | 387 files already formatted | OFFLINE |
+| `uv run --locked ruff format --check .` | 388 files already formatted | OFFLINE |
 | `uv run --locked python docs/design/validate_design_pack.py` | Passed, 32 requirements / 22 backlog tasks / 54 specified acceptance cases; zero product acceptance cases executed by this validator | OFFLINE |
 | `uv run --locked python -m metamuse.schemas` followed by `git diff --exit-code -- docs/design src/metamuse/data/schemas` | No generated drift | OFFLINE |
 | `uv run --locked python tests/fixtures/corpus/check_corpus.py` | All seven checks passed, 34 files | FIXTURE |
 | `TMPDIR=/var/tmp scripts/smoke_wheel.sh` | Passed: isolated installed wheel, init/doctor, synthetic demo, account setup, MCP stdio with 19 tools | OFFLINE/FIXTURE/INTEGRATION |
-| Targeted pytest command below | 344 passed in 85.59s | OFFLINE/FIXTURE/INTEGRATION |
+| Targeted pytest command below | 352 passed in 72.18s on final dependencies | OFFLINE/FIXTURE/INTEGRATION |
 | `git diff --check` | Passed | OFFLINE |
 
 ```sh
@@ -70,7 +70,7 @@ TMPDIR=/var/tmp uv run --locked pytest -q \
   tests/test_cli.py tests/test_lazy_imports.py tests/test_approval_terminal.py \
   tests/test_safety_permits.py tests/test_safety_secrets.py tests/test_contracts.py \
   tests/test_site_check.py tests/test_readme_walkthrough.py tests/test_feature_seam.py \
-  tests/test_connect.py
+  tests/test_connect.py tests/test_mcp.py
 ```
 
 Initial runs exposed obsolete CLI module monkeypatch targets and an incorrect
@@ -78,8 +78,28 @@ module name in the new JSON-help subprocess test. These were corrected, not
 skipped. The final targeted result above supersedes those diagnostic runs.
 
 Additional offline inspection loaded certifi's CA bundle using
-`ssl.create_default_context(cafile=certifi.where())`: 117 CA certificates loaded.
-Its installed LICENSE remains MPL-2.0. This does not assert remote TLS acceptance.
+`ssl.create_default_context(cafile=certifi.where())`: 120 CA certificates loaded; the affected emSign ECC Root CA - G3 is absent.
+The installed licenses remain MPL-2.0 (certifi) and Apache-2.0 (OpenTelemetry). This does not assert remote TLS acceptance.
+
+## Additional dependency advisories
+
+GitHub reported two open runtime alerts when the review branch was pushed.
+The upstream advisories were read before selecting the patched releases:
+
+- [GHSA-6q48-6c7w-9gw2](https://github.com/advisories/GHSA-6q48-6c7w-9gw2):
+  certifi trust bundle, critical; patched at 2026.10.18. The advisory recommends
+  2026.10.19 to restore unaffected emSign roots while excluding the affected root.
+- [GHSA-mf5v-w3w3-f6cg](https://github.com/advisories/GHSA-mf5v-w3w3-f6cg):
+  OpenTelemetry traceparent parsing denial of service, medium; patched at 1.45.2.
+
+Commands: `uv lock --upgrade-package opentelemetry-api==1.45.2` and
+`uv lock --upgrade-package certifi==2026.10.19`, followed by the locked sync above.
+Only these two existing packages changed; registry URLs/hashes remain in uv.lock.
+An offline propagator check accepts a normal traceparent and rejects a value over
+512 characters. The expanded targeted run includes tests/test_mcp.py, and the
+installed-wheel smoke was rerun with the final dependencies. No vulnerable-input
+load test or live network/CA test was performed. GitHub alert closure is verified
+after merge rather than manually dismissing the alerts.
 
 ## Blocked PR evidence
 
@@ -106,9 +126,9 @@ LIVE acceptance. Generated descriptions are additive metadata only. The certifi
 CA set changes as supplied by the upstream distribution; TLS verification remains
 enabled. Existing environments should run `uv sync --locked` after updating.
 
-THIRD_PARTY_NOTICES records certifi 2026.10.18 in both dependency tables, preserving
-MPL-2.0 and normal installed-dependency provenance from uv.lock. No other license
-or adopted-source change.
+THIRD_PARTY_NOTICES records certifi 2026.10.19 in both dependency tables and
+opentelemetry-api 1.45.2, preserving MPL-2.0/Apache-2.0 and normal installed-dependency
+provenance from uv.lock. No other license or adopted-source change.
 
 Local validation is the targeted set and installed wheel smoke, not the full
 browser/media/privacy suite. Full required GitHub CI is tracked by the integration
