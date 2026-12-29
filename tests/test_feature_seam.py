@@ -533,7 +533,7 @@ def test_worker_registers_before_executor(ctx, monkeypatch):
         def unavailable_operations(self):
             return False
 
-    monkeypatch.setattr(cli, "Executor", Worker)
+    monkeypatch.setattr(jobs, "Executor", Worker)
     result = cli.dispatch(cli.parser().parse_args(["worker", "run", "--once"]))
     assert result.status == "ok" and seen == ["register", "run"]
 

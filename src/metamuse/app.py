@@ -33,7 +33,7 @@ class AppContext:
     """The shared state container for MetaMuse application execution.
 
     Injected into all core operations to provide access to paths, configuration,
-    the data store, and the job executor.
+    the data store, limits, and optional gateway and worker-status hooks.
     """
 
     paths: WorkspacePaths
@@ -76,8 +76,9 @@ class AppContext:
 def application(model: type[m.Model]) -> Callable:
     """Decorator to define a core application operation.
 
-    Validates inputs against the provided Pydantic model and handles transaction boundaries,
-    ensuring safe database execution and wrapping successful execution in a response Envelope.
+    Validates inputs against the provided Pydantic model, converts expected failures
+    to envelopes, and adds worker status and store warnings. Each operation owns
+    its transactions and returns its own success envelope.
 
     Args:
         model: The Pydantic model representing the expected request structure.
@@ -221,7 +222,7 @@ def inspect_capabilities(ctx: AppContext, request: m.InspectRequest) -> m.Envelo
 
 @application(m.ProjectCreateRequest)
 def create_project(ctx: AppContext, request: m.ProjectCreateRequest) -> m.Envelope:
-    """Create a new project workspace.
+    """Create a project within the current workspace.
 
     A project groups collections, transcripts, and drafts under one namespace.
 

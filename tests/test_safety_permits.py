@@ -583,7 +583,7 @@ def test_real_crash_retains_reserved_use_and_restart_never_resends(ctx, project)
 
 
 def test_cli_permit_create_revoke_list_are_human_only(ctx, project, tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr(cli.app.AppContext, "open", lambda *a, **kw: ctx)
+    monkeypatch.setattr(app.AppContext, "open", lambda *a, **kw: ctx)
     scope = tmp_path / "scope.json"
     scope.write_text(json.dumps({"packet_digests": [A]}))
     expires = (datetime.now(UTC) + timedelta(days=1)).isoformat()
@@ -1018,7 +1018,7 @@ def test_settlement_uses_definite_proof_and_writer_without_second_send_use(
 def test_noninteractive_cli_refuses_human_commands_before_delegation(
     ctx, monkeypatch, capsys, command, function
 ):
-    monkeypatch.setattr(cli.app.AppContext, "open", lambda *a, **kw: ctx)
+    monkeypatch.setattr(app.AppContext, "open", lambda *a, **kw: ctx)
     monkeypatch.setattr(
         safety, function, lambda *a, **kw: pytest.fail("Human-only command delegated")
     )
